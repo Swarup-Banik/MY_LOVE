@@ -121,6 +121,16 @@
   }
 }
 
+/* Atmospheric colour wash flashed briefly by big hanabi bursts */
+.hanabi-light-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: opacity 0.2s ease;
+}
+
 /* Dedicated weather/light FX canvas */
 .ex-fx-canvas {
   position: absolute;

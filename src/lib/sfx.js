@@ -143,6 +143,20 @@ export const SFX = {
     playTone(1174, { dur: 0.65, gain: 0.035, delay: 0.08 });
     playTone(1568, { dur: 0.85, gain: 0.03, delay: 0.15 });
   },
+  // Delicate distant rocket launch whistle (subtle, never drowns music)
+  rocketWhistle() {
+    const ctx = getCtx();
+    if (!ctx) return;
+    playTone(460, { type: 'sine', dur: 0.62, gain: 0.012, freqEnd: 1180 });
+  },
+  // Soft distant muffled hanabi boom (gentle duck, capped gain)
+  hanabiBoom(big = false) {
+    const ctx = getCtx();
+    if (!ctx) return;
+    if (big) notifySfx(750);
+    playTone(big ? 92 : 120, { type: 'sine', dur: big ? 0.52 : 0.34, gain: big ? 0.048 : 0.022, freqEnd: 38 });
+    playTone(big ? 1318 : 1046, { type: 'sine', dur: big ? 0.72 : 0.42, gain: big ? 0.018 : 0.008, delay: 0.06 });
+  },
   // Star note (scales up as constellation stars connect!)
   star(step = 0) {
     notifySfx(820);

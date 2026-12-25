@@ -8,6 +8,7 @@ import { renderCouple } from '../assets/characters.js';
 import { attachSceneFX } from './extra-fx.js';
 import { getForegroundMarkup } from './extra-fg.js';
 import { attachExtraSurprise } from './extra-surprises.js';
+import { attachSummerFinale } from './summer-finale.js';
 import './extra-scenes.css';
 
 const SCENES = [
@@ -147,6 +148,13 @@ export function setupExtraScenes(content, { reducedMotion, isMobile }) {
     finale.before(section);
 
     const canvas = section.querySelector('.ex-fx-canvas');
+    if (s.n === 13) {
+      // Scene 13 uses the dedicated anime-film climax fireworks & river-reflection engine
+      const finaleHook = attachSummerFinale(section, canvas, content, { reducedMotion, isMobile });
+      hooks[section.id] = finaleHook;
+      return;
+    }
+
     const fxLoop = !reducedMotion ? attachSceneFX(section, canvas, s.fx, { isMobile }) : null;
     if (fxLoop) fxLoop.stop();
 

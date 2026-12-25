@@ -134,7 +134,7 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
     return { onLeave: () => toast.classList.remove('is-open') };
   }
 
-  /* #8 Snowy Onsen — Wipe away steam canvas to reveal hidden message */
+  /* #8 Snowy Onsen — Wipe away soft drifting full-bleed mist (no white box!) to uncover hidden message */
   if (sceneNum === 9) {
     const stage = document.createElement('div');
     stage.className = 'onsen-steam-stage';
@@ -144,9 +144,9 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
         <span class="surprise-toast-title">Warm & Hidden</span>
         <p>${S.onsen.hiddenMessage}</p>
       </div>
-      <canvas class="onsen-steam-canvas" aria-label="Wipe away the steam"></canvas>
+      <canvas class="onsen-steam-canvas" aria-label="Wipe away the drifting mist"></canvas>
     `;
-    const hint = makeHint(S.onsen.hint, 'top: calc(29svh + var(--safe-top));');
+    const hint = makeHint(S.onsen.hint, 'top: calc(31svh + var(--safe-top));');
     scene.append(stage, hint);
 
     const canvas = stage.querySelector('.onsen-steam-canvas');
@@ -155,23 +155,33 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
     let wiping = false;
     let strokes = 0;
 
+    // Seed soft organic drifting mist puffs across the center hot-spring zone (NO rectangular edges!)
     const fillSteam = () => {
       const rect = stage.getBoundingClientRect();
-      canvas.width = Math.max(240, Math.round(rect.width || 320));
-      canvas.height = Math.max(140, Math.round(rect.height || 180));
+      const w = Math.max(320, Math.round(rect.width || window.innerWidth));
+      const h = Math.max(220, Math.round(rect.height || window.innerHeight * 0.5));
+      canvas.width = w;
+      canvas.height = h;
       ctx.globalCompositeOperation = 'source-over';
-      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      g.addColorStop(0, 'rgba(232, 240, 250, 0.94)');
-      g.addColorStop(0.5, 'rgba(246, 250, 255, 0.92)');
-      g.addColorStop(1, 'rgba(218, 232, 246, 0.94)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, w, h);
 
-      // Soft steam cloud texture circles
-      for (let i = 0; i < 18; i++) {
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const puffs = 38;
+      for (let i = 0; i < puffs; i++) {
+        const ang = (i / puffs) * Math.PI * 2 + Math.random() * 0.4;
+        const spreadX = w * (0.04 + Math.random() * 0.36);
+        const spreadY = h * (0.04 + Math.random() * 0.24);
+        const px = cx + Math.cos(ang) * spreadX;
+        const py = cy + Math.sin(ang) * spreadY;
+        const rad = Math.min(w, h) * (0.28 + Math.random() * 0.22);
+        const g = ctx.createRadialGradient(px, py, rad * 0.08, px, py, rad);
+        g.addColorStop(0, 'rgba(244, 248, 255, 0.8)');
+        g.addColorStop(0.5, 'rgba(226, 238, 252, 0.54)');
+        g.addColorStop(1, 'rgba(210, 228, 248, 0)');
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 18 + Math.random() * 28, 0, Math.PI * 2);
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -180,13 +190,19 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
       const rect = canvas.getBoundingClientRect();
       const x = ((clientX - rect.left) / rect.width) * canvas.width;
       const y = ((clientY - rect.top) / rect.height) * canvas.height;
+      // Feathered soft-brush eraser so wiping feels like parting real warm steam!
       ctx.globalCompositeOperation = 'destination-out';
+      const brush = ctx.createRadialGradient(x, y, 8, x, y, 64);
+      brush.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+      brush.addColorStop(0.55, 'rgba(0, 0, 0, 0.5)');
+      brush.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = brush;
       ctx.beginPath();
-      ctx.arc(x, y, 28, 0, Math.PI * 2);
+      ctx.arc(x, y, 64, 0, Math.PI * 2);
       ctx.fill();
       strokes += 1;
       if (strokes === 3) hint.classList.add('is-done');
-      if (!wiped && strokes >= 18) {
+      if (!wiped && strokes >= 14) {
         wiped = true;
         SFX.steamReveal();
         stage.classList.add('is-cleared');

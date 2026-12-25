@@ -105,8 +105,9 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
     return { onLeave: () => {} };
   }
 
-  /* #7 Kyoto Rain — Tap -> vermilion wagasa umbrella opens over both characters */
+  /* #7 Kyoto Rain — Tap -> vermilion wagasa umbrella opens directly over both characters */
   if (sceneNum === 8) {
+    const chibiHost = scene.querySelector('.extra-chibi') || scene;
     const zone = document.createElement('button');
     zone.type = 'button';
     zone.className = 'kyoto-umbrella-zone';
@@ -128,8 +129,9 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
       </svg>
     `;
     const hint = makeHint(S.kyoto.hint, 'bottom: calc(30svh + var(--safe-bottom));');
-    const toast = makeToast('Under One Umbrella', S.kyoto.message, 'top: calc(30svh + var(--safe-top));');
-    scene.append(zone, hint, toast);
+    const toast = makeToast('Under One Umbrella', S.kyoto.message, 'top: calc(40svh + var(--safe-top));');
+    chibiHost.append(zone);
+    scene.append(hint, toast);
 
     zone.addEventListener('click', () => {
       SFX.umbrella();

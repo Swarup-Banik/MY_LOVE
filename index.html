@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0f2c" />
+    <title>For Laura — A Night-to-Sunrise Journey</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#0a0f2c] text-[#fff8ee] antialiased selection:bg-[#f6b8c7]/30 selection:text-white">
+    <!-- Loading Screen -->
+    <div id="loader" class="loader" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <div class="loader-moon" aria-hidden="true"></div>
+        <p class="loader-eyebrow font-body" id="loader-eyebrow"></p>
+        <p class="loader-title font-display" id="loader-title"></p>
+        <div class="loader-track" aria-hidden="true">
+          <div class="loader-bar" id="loader-bar"></div>
+        </div>
+        <p class="loader-caption font-body" id="loader-caption"></p>
+      </div>
+    </div>
+
+    <!-- Subtle Persistent HUD -->
+    <header class="hud" aria-label="Journey controls">
+      <div class="hud-left">
+        <span class="hud-brand font-display" id="hud-brand"></span>
+      </div>
+      <div class="hud-right">
+        <button
+          id="music-toggle"
+          class="hud-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Play background music"
+          title="Play background music"
+        >
+          <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="icon-note" d="M9 18V5l12-2v13" />
+            <circle class="icon-note" cx="6" cy="18" r="3" />
+            <circle class="icon-note" cx="18" cy="16" r="3" />
+            <line class="icon-mute-slash" x1="3" y1="3" x2="21" y2="21" />
+          </svg>
+          <span class="hud-btn-label" id="music-label">Sound Off</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Train-line Progress Indicator -->
+    <nav id="train-progress" class="train-progress" aria-label="Journey stops">
+      <div class="train-line-track" aria-hidden="true">
+        <div class="train-line-fill" id="train-line-fill"></div>
+        <div class="train-car-dot" id="train-car-dot"></div>
+      </div>
+      <ol class="train-stops" id="train-stops"></ol>
+    </nav>
+
+    <!-- Main Scroll Film -->
+    <main id="film">
+      <!-- ==================== SCENE 1: TORII GATE AT NIGHT ==================== -->
+      <section id="scene-1" class="scene scene-torii" aria-label="Torii gate at night">
+        <div class="layer layer-sky" data-depth="sky">
+          <div class="torii-sky-gradient"></div>
+          <div class="torii-stars" aria-hidden="true"></div>
+          <div class="torii-clouds torii-clouds-back" aria-hidden="true"></div>
+          <div class="torii-moon-wrap" aria-hidden="true">
+            <div class="torii-moon-halo"></div>
+            <div class="torii-moon"></div>
+          </div>
+          <div class="torii-clouds torii-clouds-front" aria-hidden="true"></div>
+        </div>
+
+        <div class="layer layer-far" data-depth="far" aria-hidden="true">
+          <div class="torii-horizon-glow"></div>
+          <div id="torii-far-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="layer layer-mid" data-depth="mid" aria-hidden="true">
+          <div id="torii-mid-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="layer layer-portal" id="torii-portal" aria-hidden="true">
+          <div class="portal-bloom"></div>
+          <div class="portal-sakura-preview" id="portal-sakura-preview"></div>
+        </div>
+
+        <div class="layer layer-gate" id="torii-gate-layer" aria-hidden="true">
+          <div id="torii-gate-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="layer layer-particles" aria-hidden="true">
+          <div id="fireflies-canvas" class="particles-host"></div>
+        </div>
+
+        <div class="layer layer-fg" data-depth="fg" aria-hidden="true">
+          <div id="torii-fg-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="chibi-stage chibi-scene-1" id="chibi-s1" aria-hidden="true"></div>
+
+        <div class="scene-copy scene-copy-top" id="s1-copy">
+          <p class="scene-eyebrow" id="s1-eyebrow"></p>
+          <h1 class="scene-title font-display" id="s1-headline"></h1>
+          <p class="scene-sub" id="s1-sub"></p>
+        </div>
+
+        <div class="scroll-cue" id="s1-cue" aria-hidden="true">
+          <span class="scroll-cue-text">Scroll</span>
+          <span class="scroll-cue-line"></span>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 2: SAKURA PATH ==================== -->
+      <section id="scene-2" class="scene scene-sakura" aria-label="Sakura blossom path">
+        <div class="layer layer-sky" id="s2-sky">
+          <div class="sakura-sky-gradient"></div>
+          <div class="sakura-moon-remnant" aria-hidden="true"></div>
+          <div class="sakura-clouds" aria-hidden="true"></div>
+        </div>
+
+        <div class="layer layer-far" id="s2-far" aria-hidden="true">
+          <div id="sakura-far-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="layer layer-mid" id="s2-mid" aria-hidden="true">
+          <div id="sakura-mid-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="layer layer-particles" aria-hidden="true">
+          <div id="petals-canvas" class="particles-host"></div>
+        </div>
+
+        <div class="layer layer-fg" id="s2-fg" aria-hidden="true">
+          <div id="sakura-fg-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="chibi-stage chibi-scene-2" id="chibi-s2" aria-hidden="true"></div>
+
+        <div class="scene-copy scene-copy-top" id="s2-copy">
+          <p class="scene-eyebrow" id="s2-eyebrow"></p>
+          <h2 class="scene-title font-display" id="s2-headline"></h2>
+          <p class="scene-sub" id="s2-sub"></p>
+        </div>
+
+        <div class="layer layer-transition-veil" id="s2-veil" aria-hidden="true"></div>
+      </section>
+
+      <!-- ==================== SCENE 3: NIGHT TRAIN — NEON TOKYO ==================== -->
+      <section id="scene-3" class="scene scene-train" aria-label="Night train through neon Tokyo">
+        <!-- Layer 1: Midnight Rainy Sky -->
+        <div class="layer layer-sky">
+          <div class="train-sky-gradient"></div>
+          <div class="train-rain" aria-hidden="true"></div>
+        </div>
+
+        <!-- Layer 2: Far Tokyo Skyline (moves sideways slower) -->
+        <div class="layer train-parallax-layer train-far-layer" aria-hidden="true">
+          <div id="tokyo-far-svg" class="train-wide-svg"></div>
+        </div>
+
+        <!-- Layer 3: Mid Neon Bokeh & Viaduct (moves sideways faster) -->
+        <div class="layer train-parallax-layer train-mid-layer" aria-hidden="true">
+          <div id="tokyo-mid-svg" class="train-wide-svg"></div>
+        </div>
+
+        <!-- Layer 4: Horizontal Carriage Window Track with Memory Photos -->
+        <div class="train-carriage-shell">
+          <div class="train-ceiling" aria-hidden="true">
+            <div class="train-rail"></div>
+            <div class="train-strap" style="left: 7%;"></div>
+            <div class="train-strap" style="left: 18%;"></div>
+            <div class="train-strap" style="left: 82%;"></div>
+            <div class="train-strap" style="left: 93%;"></div>
+          </div>
+
+          <div class="train-windows-viewport">
+            <div class="train-windows-track" id="train-windows-track"></div>
+          </div>
+
+          <div class="train-floor-wall" aria-hidden="true">
+            <div class="train-seat-ledge"></div>
+          </div>
+        </div>
+
+        <!-- Chibi Couple seated by the window watching Tokyo drift past -->
+        <div class="chibi-stage chibi-scene-3" id="chibi-s3" aria-hidden="true"></div>
+
+        <!-- Scene Heading -->
+        <div class="scene-copy scene-copy-train" id="s3-copy">
+          <p class="scene-eyebrow" id="s3-eyebrow"></p>
+          <h2 class="scene-title scene-title-compact font-display" id="s3-headline"></h2>
+        </div>
+
+        <!-- Golden Tunnel Flash Transition to Lantern Festival -->
+        <div class="layer train-tunnel-flash" id="s3-tunnel-flash" aria-hidden="true"></div>
+      </section>
+
+      <!-- ==================== SCENE 4: LANTERN FESTIVAL ==================== -->
+      <section id="scene-4" class="scene scene-lanterns" aria-label="Lantern festival over the water">
+        <div class="layer layer-sky" id="s4-sky-tilt">
+          <div class="lantern-sky-gradient"></div>
+          <div class="torii-stars lantern-stars" aria-hidden="true"></div>
+        </div>
+
+        <div class="layer layer-far" aria-hidden="true">
+          <div id="lantern-far-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <!-- Ambient distant drifting lanterns -->
+        <div class="layer lantern-ambient" id="lantern-ambient" aria-hidden="true"></div>
+
+        <!-- Interactive 5 tap-to-release wish lanterns -->
+        <div class="layer lantern-field" id="lantern-field"></div>
+
+        <!-- Foreground lakeside pier -->
+        <div class="layer layer-fg" aria-hidden="true">
+          <div id="lantern-fg-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="chibi-stage chibi-scene-4" id="chibi-s4" aria-hidden="true"></div>
+
+        <div class="scene-copy scene-copy-top" id="s4-copy">
+          <p class="scene-eyebrow" id="s4-eyebrow"></p>
+          <h2 class="scene-title scene-title-compact font-display" id="s4-headline"></h2>
+          <p class="scene-sub" id="s4-hint"></p>
+          <p class="lantern-counter" id="lantern-counter" aria-live="polite"></p>
+        </div>
+
+        <!-- Revealed Reason Glass Card -->
+        <aside class="lantern-note" id="lantern-note" aria-live="polite">
+          <span class="lantern-note-index" id="lantern-note-index"></span>
+          <p class="lantern-note-text font-display" id="lantern-note-text"></p>
+        </aside>
+
+        <div class="layer lantern-dawn-bridge" id="s4-dawn-bridge" aria-hidden="true"></div>
+      </section>
+
+      <!-- ==================== SCENE 5: MOUNT FUJI AT SUNRISE ==================== -->
+      <section id="scene-5" class="scene scene-fuji" aria-label="Mount Fuji at sunrise">
+        <!-- Layered Indigo -> Lavender -> Peach Sky (compositor opacity crossfade) -->
+        <div class="layer layer-sky">
+          <div class="fuji-sky-indigo"></div>
+          <div class="fuji-sky-lavender" id="s5-sky-lavender"></div>
+          <div class="fuji-sky-peach" id="s5-sky-peach"></div>
+          <div class="torii-stars" id="s5-stars" aria-hidden="true"></div>
+        </div>
+
+        <!-- Rising Sunrise Disc -->
+        <div class="layer layer-sun" aria-hidden="true">
+          <div class="fuji-sun-wrap" id="s5-sun">
+            <div class="fuji-sun-halo"></div>
+            <div class="fuji-sun-disc"></div>
+          </div>
+        </div>
+
+        <!-- Mount Fuji & Lake Reflection -->
+        <div class="layer layer-far" aria-hidden="true">
+          <div id="fuji-mtn-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <!-- Foreground Pine Shorelines & Deck -->
+        <div class="layer layer-fg" aria-hidden="true">
+          <div id="fuji-fg-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <div class="chibi-stage chibi-scene-5" id="chibi-s5" aria-hidden="true"></div>
+
+        <div class="scene-copy scene-copy-top" id="s5-copy">
+          <p class="scene-eyebrow" id="s5-eyebrow"></p>
+          <h2 class="scene-title font-display" id="s5-headline"></h2>
+          <p class="scene-sub" id="s5-sub"></p>
+        </div>
+
+        <div class="layer fuji-bloom-exit" id="s5-bloom-exit" aria-hidden="true"></div>
+      </section>
+
+      <!-- ==================== SCENE 6: SURPRISE ENVELOPE & LETTER ==================== -->
+      <section id="scene-6" class="scene scene-surprise" aria-label="Surprise sealed letter">
+        <div class="layer layer-sky">
+          <div class="finale-sky-gradient"></div>
+          <div class="torii-stars" aria-hidden="true"></div>
+        </div>
+
+        <!-- Fireworks-js Canvas (lazy loaded when opened, paused offscreen) -->
+        <div class="layer layer-fireworks" aria-hidden="true">
+          <div id="fireworks-canvas" class="particles-host"></div>
+        </div>
+
+        <div class="layer layer-far" aria-hidden="true">
+          <div id="finale-horizon-svg" class="layer-svg-slot"></div>
+        </div>
+
+        <!-- Envelope Hold-to-Open Stage -->
+        <div class="envelope-stage" id="envelope-stage">
+          <p class="scene-eyebrow" id="s6-eyebrow"></p>
+          <div class="envelope-card" id="envelope-card">
+            <div class="envelope-back"></div>
+            <div class="envelope-letter-peek"></div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+
+            <button
+              type="button"
+              class="seal-hold-btn"
+              id="seal-hold-btn"
+              aria-label="Press and hold the wax seal to open your letter"
+            >
+              <svg class="seal-ring" viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="seal-ring-track" cx="40" cy="40" r="34" />
+                <circle class="seal-ring-progress" id="seal-ring-progress" cx="40" cy="40" r="34" />
+              </svg>
+              <span class="seal-wax" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="seal-heart">
+                  <path d="M12 20.5s-7-4.5-7-9.6A4.1 4.1 0 0 1 9 6.7c1.4 0 2.5.7 3 1.7.5-1 1.6-1.7 3-1.7a4.1 4.1 0 0 1 4 4.2c0 5.1-7 9.6-7 9.6Z" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <p class="seal-prompt" id="s6-prompt" aria-live="polite"></p>
+        </div>
+
+        <!-- Revealed Typewriter Letter Stage -->
+        <div class="letter-stage" id="letter-stage" aria-hidden="true">
+          <article class="letter-paper">
+            <div class="letter-scroll">
+              <p class="letter-body font-body" id="letter-body"></p>
+              <p class="letter-signature font-display" id="s6-signature"></p>
+            </div>
+            <div class="letter-actions">
+              <button type="button" class="letter-skip-btn" id="letter-skip-btn" hidden>
+                Show full letter
+              </button>
+              <button type="button" class="replay-btn" id="replay-btn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span id="s6-replay-label">Replay Journey</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Chibi Couple Holding Hands Beneath the Fireworks -->
+        <div class="chibi-stage chibi-scene-6" id="chibi-s6" aria-hidden="true"></div>
+      </section>
+    </main>
+
+    <!-- Optional Background Music -->
+    <audio id="bg-music" loop preload="none"></audio>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

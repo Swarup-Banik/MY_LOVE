@@ -1,8 +1,8 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LANTERN_FAR_SVG, LANTERN_FG_SVG } from '../assets/scene-art.js';
 import { renderCouple } from '../assets/characters.js';
 import { burstLanternSparkle } from '../lib/effects.js';
+import { SFX } from '../lib/sfx.js';
 
 const LANTERN_POSITIONS = [
   { x: 14, y: 54, delay: 0.0, size: 1.0 },
@@ -32,7 +32,6 @@ export function setupScene4(content, { reducedMotion, isMobile }) {
 
   let releasedCount = 0;
 
-  // Populate ambient background drifting lanterns
   const bgHost = document.getElementById('lantern-ambient');
   const ambientCount = isMobile ? 10 : 18;
   bgHost.innerHTML = Array.from({ length: ambientCount })
@@ -46,7 +45,6 @@ export function setupScene4(content, { reducedMotion, isMobile }) {
     })
     .join('');
 
-  // Render the 5 interactive tap-to-release lanterns
   field.innerHTML = reasons
     .map((reason, idx) => {
       const pos = LANTERN_POSITIONS[idx % LANTERN_POSITIONS.length];
@@ -54,12 +52,13 @@ export function setupScene4(content, { reducedMotion, isMobile }) {
         <button
           type="button"
           class="wish-lantern"
+          data-stage-lock
           data-idx="${idx}"
           data-reason="${reason.replace(/"/g, '&quot;')}"
           style="left:${pos.x}%;top:${pos.y}%;--lscale:${pos.size};--ldelay:${pos.delay}s;"
           aria-label="Release lantern ${idx + 1} to reveal a reason"
         >
-          <span class="wish-lantern-halo" aria-hidden="true"></span>
+          <span class="wish-lantern-halo glow-pulse-ring" aria-hidden="true"></span>
           <span class="wish-lantern-body" aria-hidden="true">
             <span class="wish-lantern-flame"></span>
           </span>
@@ -87,6 +86,7 @@ export function setupScene4(content, { reducedMotion, isMobile }) {
     const oy = (rect.top + rect.height / 2) / window.innerHeight;
 
     if (!btn.classList.contains('is-released')) {
+      SFX.lantern();
       btn.classList.add('is-released');
       releasedCount += 1;
       updateCounter();
@@ -122,29 +122,5 @@ export function setupScene4(content, { reducedMotion, isMobile }) {
     revealReason(btn);
   });
 
-  const section = document.getElementById('scene-4');
-  const farLayer = document.getElementById('lantern-far-svg');
-  const skyTilt = document.getElementById('s4-sky-tilt');
-  const dawnBridge = document.getElementById('s4-dawn-bridge');
-
-  if (reducedMotion) return;
-
-  // Transition 4 -> 5: Skyward float-up pan lifting toward Fuji dawn
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: section,
-      start: 'top top',
-      end: '+=155%',
-      pin: true,
-      scrub: 0.65,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-    },
-  });
-
-  tl.to(skyTilt, { yPercent: -10, duration: 1, ease: 'none' }, 0)
-    .to(farLayer, { yPercent: 10, scale: 1.08, duration: 1, ease: 'none' }, 0)
-    .to(bgHost, { yPercent: -26, duration: 1, ease: 'none' }, 0)
-    .to(chibiEl, { yPercent: 18, opacity: 0.55, duration: 0.5, ease: 'power1.in' }, 0.55)
-    .to(dawnBridge, { opacity: 0.9, duration: 0.28, ease: 'power2.in' }, 0.72);
+  return {};
 }

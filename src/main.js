@@ -1,18 +1,17 @@
 import './style.css';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
+import './lib/surprises.css';
+import { setupExtraScenes } from './scenes/extra-scenes.js';
+import { initRealism } from './lib/realism.js';
 import { CONTENT } from './content.js';
 import { initAudio } from './lib/audio.js';
 import { initTrainProgress } from './lib/progress.js';
+import { createStageController } from './lib/stage-controller.js';
 import { setupScene1 } from './scenes/scene1-torii.js';
 import { setupScene2 } from './scenes/scene2-sakura.js';
 import { setupScene3 } from './scenes/scene3-train.js';
 import { setupScene4 } from './scenes/scene4-lanterns.js';
 import { setupScene5 } from './scenes/scene5-fuji.js';
 import { setupScene6 } from './scenes/scene6-surprise.js';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = window.innerWidth < 768;
@@ -29,79 +28,74 @@ const setLoaderProgress = (ratio) => {
   if (loaderBar) loaderBar.style.transform = `scaleX(${Math.max(0.08, Math.min(1, ratio))})`;
 };
 
-// Smooth scroll with Lenis synced to GSAP ScrollTrigger
-let lenis = null;
-if (!reducedMotion) {
-  lenis = new Lenis({
-    duration: 1.08,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-    touchMultiplier: 1.15,
-  });
+let stage = null;
 
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-  });
-  gsap.ticker.lagSmoothing(0);
-}
-
-const scrollToTarget = (selector) => {
-  if (selector === 'top') {
-    if (lenis) lenis.scrollTo(0, { duration: 1.4 });
-    else window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    return;
-  }
-  const target = document.querySelector(selector);
-  if (!target) return;
-  if (lenis) {
-    lenis.scrollTo(target, { duration: 1.25 });
-  } else {
-    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-  }
-};
-
-// Build all 6 scenes
+// Build all 15 worlds on the single fixed stage
 setLoaderProgress(0.2);
-setupScene1(CONTENT, { reducedMotion, isMobile });
-setLoaderProgress(0.38);
-setupScene2(CONTENT, { reducedMotion, isMobile });
-setLoaderProgress(0.56);
-setupScene3(CONTENT, { reducedMotion, isMobile });
-setLoaderProgress(0.72);
-setupScene4(CONTENT, { reducedMotion, isMobile });
-setLoaderProgress(0.84);
-setupScene5(CONTENT, { reducedMotion, isMobile });
+const h1 = setupScene1(CONTENT, { reducedMotion, isMobile });
+setLoaderProgress(0.36);
+const h2 = setupScene2(CONTENT, { reducedMotion, isMobile });
+setLoaderProgress(0.5);
+const h3 = setupScene3(CONTENT, { reducedMotion, isMobile });
+setLoaderProgress(0.64);
+const h4 = setupScene4(CONTENT, { reducedMotion, isMobile });
+setLoaderProgress(0.76);
+const h5 = setupScene5(CONTENT, { reducedMotion, isMobile });
+setLoaderProgress(0.86);
+const extraHooks = setupExtraScenes(CONTENT, { reducedMotion, isMobile });
 setLoaderProgress(0.92);
-setupScene6(CONTENT, {
+const h6 = setupScene6(CONTENT, {
   reducedMotion,
   isMobile,
-  onReplay: () => scrollToTarget('top'),
+  onReplay: () => stage?.goTo(0),
 });
 
-// Audio toggle (off by default, plays /public/music.mp3 if present)
-initAudio(CONTENT);
+initRealism({ reducedMotion, isMobile });
+const audioCtrl = initAudio(CONTENT);
 
-// Train-line progress indicator for all 6 stops
-const progressUI = initTrainProgress(CONTENT.stops, scrollToTarget);
+// Train-line progress indicator for all 15 worlds
+const progressUI = initTrainProgress(CONTENT.stops, (selector) => stage?.jumpToSelector(selector));
 
-ScrollTrigger.create({
-  start: 0,
-  end: 'max',
-  onUpdate: (self) => progressUI.update(self.progress),
+// Create the unified fixed-stage world controller (GSAP Observer + WebGL/Canvas transitions!)
+stage = createStageController({
+  sceneIds: CONTENT.stops.map((s) => s.id),
+  reducedMotion,
+  progressUI,
+  hooks: {
+    'scene-1': h1,
+    'scene-2': h2,
+    'scene-3': h3,
+    'scene-4': h4,
+    'scene-5': h5,
+    'scene-6': h6,
+    ...extraHooks,
+  },
 });
 
-// Refresh ScrollTrigger once fonts finish loading & dismiss loader cleanly
-const finishLoading = () => {
+// Prepare welcome curtain ("Tap to begin our journey") so first tap unlocks music.mp3 cleanly!
+const beginBtn = document.getElementById('begin-journey-btn');
+const loaderTrack = document.getElementById('loader-track');
+const loaderCaption = document.getElementById('loader-caption');
+
+const showBeginScreen = () => {
   setLoaderProgress(1);
-  ScrollTrigger.refresh();
-  setTimeout(() => {
-    document.getElementById('loader')?.classList.add('is-done');
-  }, reducedMotion ? 80 : 320);
+  if (loaderTrack) loaderTrack.hidden = true;
+  if (loaderCaption) loaderCaption.textContent = 'Best experienced with sound on';
+  if (beginBtn) beginBtn.hidden = false;
 };
 
+let journeyBegun = false;
+beginBtn?.addEventListener('click', async () => {
+  if (journeyBegun) return;
+  journeyBegun = true;
+  // Trigger music.mp3 fade-in over 3s directly inside user gesture (works on iOS/Android!)
+  audioCtrl?.startFromGesture?.();
+  document.getElementById('loader')?.classList.add('is-done');
+  stage.start();
+});
+
 if (document.fonts && document.fonts.ready) {
-  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(finishLoading);
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(showBeginScreen);
 } else {
-  window.addEventListener('load', finishLoading, { once: true });
+  window.addEventListener('load', showBeginScreen, { once: true });
 }

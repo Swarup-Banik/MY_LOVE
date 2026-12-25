@@ -1,6 +1,6 @@
 /**
  * Train-line progress indicator along the right edge (desktop) / compact bottom strip (mobile).
- * Tracks scroll progress smoothly using transform-only updates.
+ * Shows the exact active stop label and jumps straight to any world.
  */
 export function initTrainProgress(stops, onJump) {
   const list = document.getElementById('train-stops');
@@ -29,21 +29,21 @@ export function initTrainProgress(stops, onJump) {
     if (selector && onJump) onJump(selector);
   });
 
-  const update = (progress) => {
+  const update = (progress, explicitIdx) => {
     const clamped = Math.max(0, Math.min(1, progress));
     fill.style.setProperty('--p', String(clamped));
     car.style.setProperty('--p', String(clamped));
 
-    const activeIdx = Math.min(
-      items.length - 1,
-      Math.max(0, Math.round(clamped * (items.length - 1)))
-    );
+    const activeIdx =
+      typeof explicitIdx === 'number'
+        ? explicitIdx
+        : Math.min(items.length - 1, Math.max(0, Math.round(clamped * (items.length - 1))));
     items.forEach((el, idx) => {
       el.classList.toggle('is-active', idx === activeIdx);
       el.classList.toggle('is-passed', idx < activeIdx);
     });
   };
 
-  update(0);
+  update(0, 0);
   return { update };
 }

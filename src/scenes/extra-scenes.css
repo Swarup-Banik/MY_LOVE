@@ -1,0 +1,353 @@
+/* =====================================================================
+   Extra Scenes (7–15): 3-Layer Painted Parallax, Ambient Camera Motion,
+   Line-by-Line Masked Text Reveal & Seamless Transitions
+   ===================================================================== */
+
+.extra {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 540px;
+  overflow: clip;
+  isolation: isolate;
+  background: #060a18;
+  z-index: 6;
+}
+
+/* Layer 1: Background painted WebP (oversized -10% so parallax never reveals blank edges) */
+.ex-bg-scroll {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  z-index: 1;
+  will-change: transform;
+}
+
+.ex-bg-ambient {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.ex-bg-picture,
+.ex-bg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+/* Soft fallback tint while lazy WebPs decode */
+.ex-bg-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Ambient slow camera motion running continuously even without scrolling */
+@media (prefers-reduced-motion: no-preference) {
+  .ex-cam-push {
+    animation: exCamPush 18s ease-in-out infinite alternate;
+  }
+  .ex-cam-pan-r {
+    animation: exCamPanR 22s ease-in-out infinite alternate;
+  }
+  .ex-cam-pan-l {
+    animation: exCamPanL 22s ease-in-out infinite alternate;
+  }
+  .ex-cam-drift {
+    animation: exCamDrift 20s ease-in-out infinite alternate;
+  }
+}
+
+/* Layer 2: Midground volumetric atmosphere (god rays, mist, lantern haze, shimmer) */
+.ex-mid-layer {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Volumetric diagonal sun rays (Scene 7 Bamboo & Scene 12 Autumn) */
+.ex-godrays {
+  position: absolute;
+  inset: -20% -10% 0 -10%;
+  background:
+    linear-gradient(118deg, transparent 18%, rgba(255, 246, 198, 0.22) 27%, transparent 36%),
+    linear-gradient(118deg, transparent 42%, rgba(255, 238, 178, 0.28) 51%, transparent 60%),
+    linear-gradient(118deg, transparent 62%, rgba(255, 246, 200, 0.18) 70%, transparent 78%);
+  mix-blend-mode: screen;
+  filter: blur(8px);
+  transform-origin: 70% 0%;
+}
+
+.ex-godrays-autumn {
+  background:
+    linear-gradient(122deg, transparent 22%, rgba(255, 206, 134, 0.26) 32%, transparent 42%),
+    linear-gradient(122deg, transparent 48%, rgba(255, 176, 108, 0.22) 58%, transparent 68%);
+}
+
+.ex-godrays-lilac {
+  background:
+    linear-gradient(116deg, transparent 20%, rgba(242, 224, 255, 0.26) 30%, transparent 42%),
+    linear-gradient(116deg, transparent 50%, rgba(255, 236, 252, 0.22) 60%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ex-godrays {
+    animation: exRaysSway 11s ease-in-out infinite alternate;
+  }
+}
+
+/* Soft drifting mist band */
+.ex-mist {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: 4%;
+  height: 44%;
+  background: radial-gradient(ellipse 65% 58% at 50% 65%, var(--ex-mist-color, rgba(226, 252, 228, 0.28)), transparent 74%);
+  filter: blur(22px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ex-mist {
+    animation: exMistDrift 14s ease-in-out infinite alternate;
+  }
+}
+
+/* Dedicated weather/light FX canvas */
+.ex-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 12;
+  pointer-events: none;
+}
+
+/* Soft warm glow pulses for Kyoto / Festival / Onsen lanterns */
+.ex-glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(18px);
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ex-glow-orb {
+    animation: exOrbPulse var(--od, 5.2s) ease-in-out var(--odl, 0s) infinite alternate;
+  }
+}
+
+/* Layer 3: Transparent cut-out foreground silhouettes (branches, reeds, lanterns, wisteria) */
+.ex-fg-layer {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  z-index: 20;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ex-fg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ex-sway-l {
+    transform-origin: 0% 10%;
+    animation: exSwaySlow 6.8s ease-in-out infinite alternate;
+  }
+  .ex-sway-r {
+    transform-origin: 100% 10%;
+    animation: exSwaySlowR 7.4s ease-in-out infinite alternate;
+  }
+  .ex-wisteria-strand {
+    transform-origin: top center;
+    animation: exWisteriaPendulum var(--wd, 5.2s) ease-in-out var(--wdl, 0s) infinite alternate;
+  }
+  .ex-lantern-hang {
+    transform-origin: top center;
+    animation: exLanternSway var(--wd, 4.6s) ease-in-out var(--wdl, 0s) infinite alternate;
+  }
+  .ex-grass-sway {
+    transform-origin: bottom center;
+    animation: exGrassSway var(--wd, 4.8s) ease-in-out var(--wdl, 0s) infinite alternate;
+  }
+}
+
+/* Cinematic top/bottom readability scrim */
+.ex-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 9, 22, 0.56) 0%, rgba(6, 9, 22, 0.24) 29%, transparent 50%),
+    linear-gradient(0deg, rgba(5, 8, 20, 0.52) 0%, rgba(5, 8, 20, 0.14) 20%, transparent 38%);
+}
+
+/* Story Copy with Line-by-Line Masked Reveals */
+.extra-copy {
+  position: absolute;
+  top: calc(clamp(4.2rem, 11svh, 6.4rem) + var(--safe-top));
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 0 clamp(1.25rem, 6vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ex-line-mask {
+  overflow: hidden;
+  display: block;
+  padding-bottom: 0.12em;
+}
+
+.ex-line {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.ex-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 240, 208, 0.88);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  margin: 0 0 0.42rem;
+}
+
+.extra-copy h2 {
+  font-size: clamp(2.15rem, 7.6vw, 4.1rem);
+  font-weight: 500;
+  line-height: 1.06;
+  color: #fffaf0;
+  margin: 0;
+  text-shadow: 0 6px 30px rgba(4, 7, 18, 0.78), 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.extra-copy p.ex-sub {
+  font-size: clamp(0.88rem, 2.5vw, 1.05rem);
+  font-weight: 300;
+  line-height: 1.48;
+  color: rgba(255, 250, 242, 0.92);
+  margin: 0.58rem 0 0;
+  max-width: 34ch;
+  text-shadow: 0 2px 18px rgba(4, 7, 18, 0.9);
+}
+
+/* Chibi Couple standing firmly on the path */
+.extra-chibi {
+  bottom: calc(9.5svh + var(--safe-bottom));
+  z-index: 26;
+}
+
+@media (max-width: 899px) {
+  .extra-chibi {
+    bottom: calc(11.5svh + var(--safe-bottom));
+  }
+  .train-progress {
+    width: min(94vw, 390px);
+    padding: 0.44rem 0.75rem;
+  }
+  .train-stop-btn {
+    width: 18px;
+  }
+  .train-line-track {
+    left: calc(0.75rem + 9px);
+    right: calc(0.75rem + 9px);
+  }
+}
+
+/* Seamless Transition Overlay Veil between scenes (zero blank gaps!) */
+.ex-trans-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.train-stop:not(.is-active) .train-stop-label {
+  display: none;
+}
+
+/* =====================================================================
+   Ambient Camera & Foreground Motion Keyframes (Compositor-only)
+   ===================================================================== */
+@keyframes exCamPush {
+  0% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+  100% { transform: scale(1.09) translate3d(0%, -1.4%, 0); }
+}
+
+@keyframes exCamPanR {
+  0% { transform: scale(1.06) translate3d(-2%, 0%, 0); }
+  100% { transform: scale(1.1) translate3d(2%, -1%, 0); }
+}
+
+@keyframes exCamPanL {
+  0% { transform: scale(1.06) translate3d(2%, 0%, 0); }
+  100% { transform: scale(1.1) translate3d(-2%, -1%, 0); }
+}
+
+@keyframes exCamDrift {
+  0% { transform: scale(1.03) translate3d(-1.2%, 0.6%, 0); }
+  100% { transform: scale(1.1) translate3d(1.2%, -1.4%, 0); }
+}
+
+@keyframes exRaysSway {
+  0% { transform: translateX(-3%) rotate(-1.6deg); opacity: 0.68; }
+  100% { transform: translateX(3%) rotate(1.8deg); opacity: 0.98; }
+}
+
+@keyframes exMistDrift {
+  0% { transform: translateX(-6%) scaleY(0.95); opacity: 0.55; }
+  100% { transform: translateX(6%) scaleY(1.08); opacity: 0.92; }
+}
+
+@keyframes exOrbPulse {
+  0% { opacity: 0.28; transform: scale(0.88); }
+  100% { opacity: 0.68; transform: scale(1.12); }
+}
+
+@keyframes exSwaySlow {
+  0% { transform: rotate(-1.6deg) translateY(0); }
+  100% { transform: rotate(2.1deg) translateY(4px); }
+}
+
+@keyframes exSwaySlowR {
+  0% { transform: rotate(1.8deg) translateY(0); }
+  100% { transform: rotate(-2.2deg) translateY(5px); }
+}
+
+@keyframes exWisteriaPendulum {
+  0% { transform: rotate(-3.6deg); }
+  100% { transform: rotate(3.8deg); }
+}
+
+@keyframes exLanternSway {
+  0% { transform: rotate(-4.5deg); }
+  100% { transform: rotate(4.5deg); }
+}
+
+@keyframes exGrassSway {
+  0% { transform: rotate(-2.8deg); }
+  100% { transform: rotate(3.2deg); }
+}

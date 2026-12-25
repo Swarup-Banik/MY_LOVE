@@ -1,0 +1,742 @@
+/* =====================================================================
+   Interactive Scene Surprises (1–15)
+   Soft glowing hints, smooth tactile reveals, mobile-first hit targets.
+   ===================================================================== */
+
+/* Shared micro-hint pill */
+.surprise-hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 41;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 224, 0.94);
+  background: rgba(12, 16, 36, 0.56);
+  border: 1px solid rgba(255, 226, 164, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 0 18px rgba(255, 218, 146, 0.28);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.surprise-hint::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe09a;
+  box-shadow: 0 0 8px #ffe09a;
+  flex-shrink: 0;
+}
+
+.surprise-hint.is-done {
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+}
+
+/* Shared reveal toast card */
+.surprise-toast {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px) scale(0.96);
+  z-index: 44;
+  width: min(86vw, 390px);
+  padding: 0.85rem 1.2rem;
+  border-radius: 18px;
+  background: rgba(18, 16, 38, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 224, 164, 0.38);
+  box-shadow: 0 18px 42px rgba(4, 6, 18, 0.56);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surprise-toast.is-open {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.surprise-toast-title {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffd98d;
+  margin-bottom: 0.25rem;
+}
+
+.surprise-toast-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3.6vw, 1.42rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: #fff9ee;
+  margin: 0;
+}
+
+/* Shared soft pulsing hotspot ring */
+@media (prefers-reduced-motion: no-preference) {
+  .glow-pulse-ring {
+    animation: surprisePulse 2.4s ease-in-out infinite;
+  }
+}
+
+/* -------------------- 1. Torii Shrine Bell -------------------- */
+.shrine-bell-btn {
+  position: absolute;
+  left: 50%;
+  top: clamp(46%, 49svh, 52%);
+  transform: translate(-50%, -50%);
+  transform-origin: top center;
+  z-index: 36;
+  width: 62px;
+  height: 78px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  touch-action: manipulation;
+}
+
+.shrine-bell-halo {
+  position: absolute;
+  top: 12px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 148, 0.62), rgba(255, 190, 96, 0.08) 65%, transparent 75%);
+  pointer-events: none;
+}
+
+.shrine-bell-svg {
+  position: relative;
+  width: 44px;
+  height: 68px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+}
+
+.shrine-bell-btn.is-ringing {
+  animation: bellSwing 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.firefly-name-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 34;
+  pointer-events: none;
+}
+
+/* -------------------- 2. Sakura Falling Petal Catch -------------------- */
+.sakura-catch-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 38;
+  pointer-events: none;
+}
+
+.hero-petal-btn {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  touch-action: manipulation;
+}
+
+.hero-petal-halo {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 240, 0.68), rgba(255, 182, 214, 0) 72%);
+  pointer-events: none;
+}
+
+.hero-petal-svg {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 2px 10px rgba(255, 198, 222, 0.85));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-petal-btn:not(.is-caught) {
+    animation: heroPetalFloat var(--pd, 6.5s) ease-in-out var(--pdl, 0s) infinite alternate;
+  }
+}
+
+.hero-petal-btn.is-caught {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.65);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+
+/* -------------------- 3. Tokyo Train Living Window -------------------- */
+.train-window-card {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.train-window-card .train-window-frame {
+  position: relative;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.train-window-card.is-alive .train-window-frame {
+  border-color: rgba(255, 222, 168, 0.85);
+  box-shadow: 0 22px 48px rgba(5, 6, 18, 0.72), 0 0 28px rgba(255, 198, 134, 0.35);
+}
+
+.train-window-card.is-alive .train-window-photo,
+.train-window-card.is-alive .train-window-fallback {
+  animation: windowKenBurns 11s ease-in-out infinite alternate;
+}
+
+.train-city-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    108deg,
+    transparent 20%,
+    rgba(130, 232, 255, 0.24) 34%,
+    rgba(255, 152, 198, 0.26) 44%,
+    rgba(255, 224, 158, 0.32) 52%,
+    transparent 64%
+  );
+  transform: translateX(-110%);
+}
+
+.train-window-card.is-alive .train-city-sweep {
+  opacity: 1;
+  animation: cityLightSweep 4.2s ease-in-out infinite;
+}
+
+/* -------------------- 5. Fuji Draggable Sun -------------------- */
+.fuji-sun-btn {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  transform: translate(-50%, -50%);
+  z-index: 38;
+  width: clamp(118px, 28vw, 178px);
+  height: clamp(118px, 28vw, 178px);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.fuji-sun-btn:active { cursor: grabbing; }
+
+.fuji-sun-ring {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 236, 188, 0.58);
+  pointer-events: none;
+}
+
+.fuji-morning-banner {
+  position: absolute;
+  left: 50%;
+  top: 26svh;
+  transform: translate(-50%, 10px);
+  z-index: 44;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+  font-style: italic;
+  color: #fffaf0;
+  text-shadow: 0 4px 24px rgba(18, 12, 32, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fuji-morning-banner.is-open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* -------------------- 6. Bamboo Brush Wish Tag -------------------- */
+.bamboo-touch-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22%;
+  bottom: 24%;
+  z-index: 35;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.bamboo-tanzaku {
+  position: absolute;
+  right: clamp(6%, 10vw, 18%);
+  top: -10px;
+  z-index: 39;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  transform: translateY(-115%) rotate(-6deg);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.bamboo-tanzaku.is-open {
+  transform: translateY(18svh) rotate(0deg);
+  animation: tanzakuSwing 3.4s ease-in-out 0.9s infinite alternate;
+}
+
+.tanzaku-cord {
+  width: 2px;
+  height: 62px;
+  background: #d94a3f;
+}
+
+.tanzaku-paper {
+  width: 78px;
+  min-height: 196px;
+  padding: 0.78rem 0.52rem;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fffdf4 0%, #f5ebcf 100%);
+  border: 1.5px solid #c99d5e;
+  box-shadow: 0 14px 32px rgba(6, 18, 12, 0.45);
+  color: #2c2419;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  line-height: 1.32;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* -------------------- 7. Kyoto Rain Umbrella -------------------- */
+.kyoto-umbrella-zone {
+  position: absolute;
+  left: 50%;
+  bottom: calc(9svh + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 36;
+  width: 220px;
+  height: 220px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.wagasa-umbrella {
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%) scale(0.08);
+  transform-origin: 50% 60%;
+  width: 196px;
+  height: 146px;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.52));
+}
+
+.kyoto-umbrella-zone.is-open .wagasa-umbrella {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* -------------------- 8. Snowy Onsen Steam Wipe -------------------- */
+.onsen-steam-stage {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 37;
+  width: min(86vw, 390px);
+  aspect-ratio: 16 / 9.4;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 52px rgba(4, 8, 22, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  touch-action: none;
+}
+
+.onsen-hidden-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  text-align: center;
+  background: rgba(14, 24, 48, 0.64);
+  backdrop-filter: blur(6px);
+}
+
+.onsen-hidden-msg p {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 4.4vw, 1.72rem);
+  font-style: italic;
+  color: #fffaf0;
+  margin: 0;
+  line-height: 1.28;
+}
+
+.onsen-steam-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  transition: opacity 0.6s ease;
+}
+
+.onsen-steam-stage.is-cleared .onsen-steam-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* -------------------- 9. Seaside Floating Bottle -------------------- */
+.bottle-btn {
+  position: absolute;
+  right: clamp(16%, 22vw, 28%);
+  bottom: calc(25svh + var(--safe-bottom));
+  z-index: 37;
+  width: 68px;
+  height: 82px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bottle-btn:not(.is-opened) {
+    animation: bottleBob 3.6s ease-in-out infinite alternate;
+  }
+}
+
+.bottle-halo {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 158, 0.55), transparent 72%);
+  pointer-events: none;
+}
+
+.bottle-scroll-card {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) scaleY(0.08);
+  z-index: 44;
+  width: min(84vw, 350px);
+  padding: 1.3rem 1.45rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f0dfc4 100%);
+  color: #3c2824;
+  border-top: 6px solid #c9a170;
+  border-bottom: 6px solid #c9a170;
+  box-shadow: 0 24px 60px rgba(10, 6, 18, 0.58);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.bottle-scroll-card.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scaleY(1);
+}
+
+.bottle-scroll-card .close-note-btn {
+  margin-top: 0.7rem;
+  border: none;
+  background: rgba(90, 56, 46, 0.14);
+  color: #54322a;
+  font-size: 0.68rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* -------------------- 10. Firefly Valley Hold-to-Heart -------------------- */
+.firefly-hold-zone {
+  position: absolute;
+  inset: 16% 0 20% 0;
+  z-index: 35;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.firefly-hold-ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid rgba(220, 255, 168, 0.52);
+  box-shadow: 0 0 22px rgba(188, 255, 132, 0.36);
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.35s ease;
+}
+
+.firefly-hold-zone.is-holding .firefly-hold-ring {
+  transform: translate(-50%, -50%) scale(1.38);
+  border-color: rgba(242, 255, 198, 0.92);
+}
+
+.firefly-hold-zone.is-formed .firefly-hold-ring {
+  opacity: 0;
+}
+
+/* -------------------- 11. Autumn Temple Fortune Box -------------------- */
+.omikuji-btn {
+  position: absolute;
+  right: clamp(10%, 14vw, 18%);
+  bottom: calc(15svh + var(--safe-bottom));
+  z-index: 37;
+  width: 72px;
+  height: 92px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.omikuji-btn.is-shaking {
+  animation: omikujiShake 0.55s ease-in-out;
+}
+
+.omikuji-slip {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -35%) scale(0.86);
+  z-index: 44;
+  width: min(82vw, 320px);
+  padding: 1.3rem 1.25rem;
+  border-radius: 8px;
+  background: #fff9ef;
+  border: 3px double #b8342a;
+  color: #36201e;
+  text-align: center;
+  box-shadow: 0 22px 54px rgba(14, 6, 8, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.omikuji-slip.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.omikuji-rank {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #b8342a;
+  border-bottom: 1px solid rgba(184, 52, 42, 0.35);
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.55rem;
+}
+
+/* -------------------- 12. Summer Fireworks Tap Sky -------------------- */
+.fireworks-tap-layer {
+  position: absolute;
+  inset: 14% 0 24% 0;
+  z-index: 36;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* -------------------- 13. Wisteria Blossom Touch -------------------- */
+.wisteria-blossom-btn {
+  position: absolute;
+  left: clamp(14%, 20vw, 24%);
+  top: clamp(22%, 25svh, 28%);
+  z-index: 38;
+  width: 68px;
+  height: 82px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+}
+
+.wisteria-halo {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 212, 255, 0.72), transparent 72%);
+}
+
+/* -------------------- 14. Starry Sky Constellation Heart -------------------- */
+.constellation-svg {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: min(88vw, 390px);
+  height: min(64svh, 340px);
+  z-index: 38;
+  touch-action: none;
+}
+
+.constellation-line {
+  stroke: rgba(255, 232, 174, 0.88);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px rgba(255, 224, 152, 0.8));
+}
+
+.constellation-star-btn {
+  cursor: pointer;
+  outline: none;
+}
+
+.constellation-star-btn:focus-visible .constellation-star-core {
+  stroke: #ffe5aa;
+  stroke-width: 2;
+}
+
+.constellation-star-core {
+  fill: #fffdf0;
+  filter: drop-shadow(0 0 8px rgba(255, 236, 174, 0.95));
+  transition: transform 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.constellation-star-btn.is-lit .constellation-star-core {
+  fill: #ffcf82;
+  transform: scale(1.38);
+}
+
+.constellation-heart-glow {
+  fill: rgba(255, 178, 198, 0.16);
+  stroke: #ffe5aa;
+  stroke-width: 2.6;
+  opacity: 0;
+  transition: opacity 0.85s ease;
+  filter: drop-shadow(0 0 18px rgba(255, 198, 214, 0.85));
+}
+
+.constellation-svg.is-complete .constellation-heart-glow {
+  opacity: 1;
+}
+
+/* Subtle pulsing seal halo on Scene 6 Letter */
+.seal-hold-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 218, 156, 0.52);
+  pointer-events: none;
+  animation: surprisePulse 2.4s ease-in-out infinite;
+}
+.envelope-card.is-open .seal-hold-btn::before { display: none; }
+
+/* =====================================================================
+   Keyframes
+   ===================================================================== */
+@keyframes surprisePulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.45; }
+  50% { transform: scale(1.14); opacity: 0.95; }
+}
+
+@keyframes bellSwing {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  18% { transform: translate(-50%, -50%) rotate(18deg); }
+  36% { transform: translate(-50%, -50%) rotate(-15deg); }
+  56% { transform: translate(-50%, -50%) rotate(10deg); }
+  74% { transform: translate(-50%, -50%) rotate(-6deg); }
+  100% { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+@keyframes heroPetalFloat {
+  0% { transform: translate(-50%, -50%) translateY(0) rotate(-14deg); }
+  100% { transform: translate(-50%, -50%) translateY(18px) rotate(16deg); }
+}
+
+@keyframes windowKenBurns {
+  0% { transform: scale(1.0); }
+  100% { transform: scale(1.14) translate(-1.5%, -1.5%); }
+}
+
+@keyframes cityLightSweep {
+  0% { transform: translateX(-120%); }
+  50% { transform: translateX(120%); }
+  100% { transform: translateX(120%); }
+}
+
+@keyframes tanzakuSwing {
+  0% { transform: translateY(18svh) rotate(-5deg); }
+  100% { transform: translateY(18svh) rotate(5deg); }
+}
+
+@keyframes bottleBob {
+  0% { transform: translateY(0) rotate(-7deg); }
+  100% { transform: translateY(-9px) rotate(6deg); }
+}
+
+@keyframes omikujiShake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(14deg); }
+  60% { transform: rotate(-10deg); }
+  80% { transform: rotate(10deg); }
+}

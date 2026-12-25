@@ -1,8 +1,7 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FINALE_HORIZON_SVG } from '../assets/scene-art.js';
 import { renderCouple } from '../assets/characters.js';
 import { burstEnvelopeOpen, mountFireworks } from '../lib/effects.js';
+import { SFX } from '../lib/sfx.js';
 
 export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
   document.getElementById('s6-eyebrow').textContent = content.scenes.surprise.eyebrow;
@@ -15,7 +14,6 @@ export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
   const chibiEl = document.getElementById('chibi-s6');
   chibiEl.innerHTML = renderCouple({ pose: 'hold-hands', idPrefix: 's6' });
 
-  const section = document.getElementById('scene-6');
   const envelopeStage = document.getElementById('envelope-stage');
   const envelope = document.getElementById('envelope-card');
   const sealBtn = document.getElementById('seal-hold-btn');
@@ -27,7 +25,7 @@ export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
   const replayBtn = document.getElementById('replay-btn');
   const fireworksHost = document.getElementById('fireworks-canvas');
 
-  const CIRCUMFERENCE = 2 * Math.PI * 34; // r=34
+  const CIRCUMFERENCE = 2 * Math.PI * 34;
   if (ringCircle) {
     ringCircle.style.strokeDasharray = `${CIRCUMFERENCE}`;
     ringCircle.style.strokeDashoffset = `${CIRCUMFERENCE}`;
@@ -37,7 +35,7 @@ export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
   let holdRAF = null;
   let holdStart = 0;
   let holdProgress = 0;
-  const HOLD_DURATION = 1050; // ms
+  const HOLD_DURATION = 1050;
   let fireworksInstance = null;
   let fireworksActive = false;
   let typeTimer = null;
@@ -68,9 +66,8 @@ export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
     }
     skipBtn.hidden = false;
     let i = 0;
-    const step = 2; // smooth, brisk reading pace
     typeTimer = setInterval(() => {
-      i += step;
+      i += 2;
       if (i >= fullLetter.length) {
         renderFullLetter();
       } else {
@@ -97,17 +94,6 @@ export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
     }
   };
 
-  // Keep fireworks paused whenever Scene 6 is off screen
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top 80%',
-    end: 'bottom top',
-    onToggle: (self) => {
-      if (isOpened && self.isActive) startFireworks();
-      else if (!self.isActive) pauseFireworks();
-    },
-  });
-
   const openEnvelope = async () => {
     if (isOpened) return;
     isOpened = true;
@@ -117,9 +103,8 @@ export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
 
     envelope.classList.add('is-open');
     promptEl.textContent = '';
+    SFX.envelopeOpen();
     burstEnvelopeOpen(isMobile);
-
-    // Launch fireworks right as the flap unfolds
     startFireworks();
 
     setTimeout(() => {
@@ -204,5 +189,13 @@ export function setupScene6(content, { reducedMotion, isMobile, onReplay }) {
     setTimeout(resetSurprise, 900);
   });
 
-  return { resetSurprise, pauseFireworks };
+  return {
+    resetSurprise,
+    onEnter: () => {
+      if (isOpened) startFireworks();
+    },
+    onLeave: () => {
+      pauseFireworks();
+    },
+  };
 }

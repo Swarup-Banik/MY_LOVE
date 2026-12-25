@@ -8,21 +8,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
   <body class="bg-[#0a0f2c] text-[#fff8ee] antialiased selection:bg-[#f6b8c7]/30 selection:text-white">
-    <!-- Loading Screen -->
-    <div id="loader" class="loader" role="status" aria-live="polite">
+    <!-- Welcome / Loading Screen ("Tap to begin our journey") -->
+    <div id="loader" class="loader" data-stage-lock role="dialog" aria-modal="true" aria-label="Begin our journey">
       <div class="loader-inner">
         <div class="loader-moon" aria-hidden="true"></div>
-        <p class="loader-eyebrow font-body" id="loader-eyebrow"></p>
-        <p class="loader-title font-display" id="loader-title"></p>
-        <div class="loader-track" aria-hidden="true">
+        <p class="loader-eyebrow" id="loader-eyebrow"></p>
+        <div class="loader-title-row">
+          <p class="loader-title" id="loader-title"></p>
+          <span class="hanko-stamp" aria-hidden="true">旅</span>
+        </div>
+        <div class="loader-track" id="loader-track" aria-hidden="true">
           <div class="loader-bar" id="loader-bar"></div>
         </div>
-        <p class="loader-caption font-body" id="loader-caption"></p>
+        <p class="loader-caption" id="loader-caption"></p>
+        <button type="button" id="begin-journey-btn" class="begin-journey-btn" hidden>
+          <span class="begin-dot" aria-hidden="true"></span>
+          <span>Tap to begin our journey</span>
+        </button>
       </div>
     </div>
 

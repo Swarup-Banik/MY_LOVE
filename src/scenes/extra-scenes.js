@@ -121,7 +121,7 @@ export function setupExtraScenes(content, { reducedMotion, isMobile }) {
             class="ex-bg-img"
             src="${landscapeSrc}"
             alt=""
-            decoding="async"
+            decoding="sync"
             loading="${s.n <= 8 ? 'eager' : 'lazy'}"
           />
         </picture>

@@ -261,14 +261,15 @@ export function playSceneTypography(section, reducedMotion) {
     case 'spark-burst':
       tl.fromTo(
         words,
-        { opacity: 0, scale: 0.45, y: () => gsap.utils.random(-16, 16) },
+        { opacity: 0, scale: 0.55, y: () => gsap.utils.random(-12, 12) },
         {
           opacity: 1,
           scale: 1,
           y: 0,
-          duration: 0.64,
-          stagger: { amount: 0.62, from: 'center' },
-          ease: 'back.out(1.6)',
+          duration: 0.58,
+          stagger: { amount: 0.36, from: 'start' },
+          ease: 'back.out(1.4)',
+          clearProps: 'transform,opacity',
         },
         0.08
       );

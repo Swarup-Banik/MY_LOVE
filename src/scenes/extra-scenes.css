@@ -364,6 +364,12 @@
   filter: blur(2.2px);
 }
 
+/* Default bottom anchor for non-grounded scenes (all screen sizes) */
+.extra-chibi:not(.grounded-chibi) {
+  bottom: calc(9.5svh + var(--safe-bottom));
+  z-index: 26;
+}
+
 @media (max-width: 899px) {
   .extra-chibi:not(.grounded-chibi) {
     bottom: calc(11.5svh + var(--safe-bottom));

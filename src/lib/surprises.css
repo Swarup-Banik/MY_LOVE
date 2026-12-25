@@ -749,6 +749,11 @@
   stroke-width: 2;
 }
 
+.constellation-star-btn .glow-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .constellation-star-core {
   fill: #fffdf0;
   filter: drop-shadow(0 0 8px rgba(255, 236, 174, 0.95));

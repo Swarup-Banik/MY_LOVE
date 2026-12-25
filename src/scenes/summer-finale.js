@@ -55,7 +55,7 @@ export function attachSummerFinale(section, canvas, content, { reducedMotion, is
 
   const hint = document.createElement('span');
   hint.className = 'surprise-hint';
-  hint.style.bottom = 'calc(28svh + var(--safe-bottom))';
+  hint.style.bottom = 'calc(38svh + var(--safe-bottom))';
   hint.textContent = content.surprises.fireworks.hint;
 
   const tapLayer = document.createElement('div');

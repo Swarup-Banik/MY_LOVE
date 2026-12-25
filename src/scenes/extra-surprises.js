@@ -152,7 +152,7 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
       </div>
       <canvas class="onsen-steam-canvas" aria-label="Wipe away the drifting mist"></canvas>
     `;
-    const hint = makeHint(S.onsen.hint, 'top: calc(31svh + var(--safe-top));');
+    const hint = makeHint(S.onsen.hint, 'top: calc(38.5svh + var(--safe-top));');
     scene.append(stage, hint);
 
     const canvas = stage.querySelector('.onsen-steam-canvas');
@@ -244,21 +244,35 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
     };
   }
 
-  /* #9 Seaside — Open floating glass bottle & unroll short note */
+  /* #9 Seaside — Grounded message bottle (half-buried at shoreline in landscape, on path in portrait) */
   if (sceneNum === 10) {
+    const plane = scene.querySelector('.ex-ground-plane') || scene;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'bottle-btn';
+    btn.className = 'bottle-btn bottle-grounded';
     btn.setAttribute('data-stage-lock', '');
-    btn.setAttribute('aria-label', 'Open the floating message bottle');
+    btn.setAttribute('aria-label', 'Open the message bottle');
     btn.innerHTML = `
+      <span class="bottle-cast-shadow" aria-hidden="true"></span>
+      <span class="bottle-contact-shadow" aria-hidden="true"></span>
       <span class="bottle-halo glow-pulse-ring" aria-hidden="true"></span>
-      <svg viewBox="0 0 56 76" width="46" height="62" aria-hidden="true">
-        <rect x="21" y="6" width="14" height="10" rx="2" fill="#a8764f"/>
-        <rect x="20" y="15" width="16" height="12" rx="3" fill="rgba(218, 242, 248, 0.72)" stroke="#fff" stroke-width="1.2"/>
-        <path d="M18 26H38L44 42V64C44 69 40 72 35 72H21C16 72 12 69 12 64V42L18 26Z" fill="rgba(182, 228, 236, 0.56)" stroke="#eefbff" stroke-width="1.5"/>
-        <rect x="20" y="42" width="16" height="22" rx="3" fill="#f7e8ca" transform="rotate(-10 28 53)"/>
-      </svg>
+      <span class="bottle-tilt-wrap" aria-hidden="true">
+        <svg class="bottle-svg" viewBox="0 0 56 76">
+          <defs>
+            <linearGradient id="btl-glass" x1="12" y1="20" x2="44" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="rgba(232, 248, 252, 0.78)"/>
+              <stop offset="0.55" stop-color="rgba(166, 214, 224, 0.56)"/>
+              <stop offset="1" stop-color="rgba(128, 178, 194, 0.62)"/>
+            </linearGradient>
+          </defs>
+          <rect x="21" y="6" width="14" height="10" rx="2" fill="#a8764f"/>
+          <rect x="20" y="15" width="16" height="12" rx="3" fill="rgba(218, 242, 248, 0.76)" stroke="rgba(255,255,255,0.9)" stroke-width="1.2"/>
+          <path d="M18 26H38L44 42V64C44 69 40 72 35 72H21C16 72 12 69 12 64V42L18 26Z" fill="url(#btl-glass)" stroke="rgba(244,252,255,0.92)" stroke-width="1.4"/>
+          <path d="M17 34C15.5 44 15.5 55 16.5 64" stroke="rgba(255,255,255,0.6)" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="20" y="40" width="16" height="24" rx="3" fill="#f7e8ca" stroke="#d9be92" stroke-width="0.9" transform="rotate(-10 28 52)"/>
+        </svg>
+        <span class="bottle-sand-lip" aria-hidden="true"></span>
+      </span>
     `;
     const scrollCard = document.createElement('div');
     scrollCard.className = 'bottle-scroll-card';
@@ -269,7 +283,8 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
       <button type="button" class="close-note-btn">Fold note</button>
     `;
     const hint = makeHint(S.seaside.hint, 'bottom: calc(36svh + var(--safe-bottom));');
-    scene.append(btn, scrollCard, hint);
+    plane.append(btn);
+    scene.append(scrollCard, hint);
 
     btn.addEventListener('click', () => {
       SFX.pop();

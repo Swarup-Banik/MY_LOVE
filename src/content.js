@@ -63,7 +63,7 @@ export const CONTENT = {
       hiddenMessage: 'You are my warmth on every cold night.',
     },
     seaside: {
-      hint: 'Tap the floating bottle',
+      hint: 'Tap the message bottle',
       noteTitle: 'A note washed ashore',
       note: 'If I could bottle up one feeling forever, it would be watching the sunset with you. — Segawa',
     },

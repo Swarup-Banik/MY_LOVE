@@ -9,6 +9,7 @@ import { attachSceneFX } from './extra-fx.js';
 import { getForegroundMarkup } from './extra-fg.js';
 import { attachExtraSurprise } from './extra-surprises.js';
 import { attachSummerFinale } from './summer-finale.js';
+import { GROUND_CONFIG, computeCoverRect } from './ground-config.js';
 import './extra-scenes.css';
 
 const SCENES = [
@@ -127,10 +128,14 @@ export function setupExtraScenes(content, { reducedMotion, isMobile }) {
       `
       : '';
 
+    const cfg = GROUND_CONFIG[s.n] || null;
+    const isGrounded = Boolean(cfg);
+    const camOrigin = isGrounded ? '50% 100%' : '50% 50%';
+
     section.innerHTML = `
       <div class="ex-bg-fallback" style="background:${s.fallback};" aria-hidden="true"></div>
       <div class="ex-bg-scroll">
-        <div class="ex-bg-ambient ${s.cam}">
+        <div class="ex-bg-ambient ${s.cam}" style="transform-origin:${camOrigin};">
           ${bgMediaHTML}
         </div>
       </div>
@@ -143,15 +148,129 @@ export function setupExtraScenes(content, { reducedMotion, isMobile }) {
         <span class="ex-line-mask"><h2 class="ex-line font-display">${s.title}</h2></span>
         <span class="ex-line-mask"><p class="ex-line ex-sub font-body">${s.line}</p></span>
       </div>
-      <div class="chibi-stage extra-chibi" aria-hidden="true">${renderCouple({ pose: 'walk', idPrefix: `s${s.n}` })}</div>
+      ${
+        isGrounded
+          ? `<div class="ex-props-ambient ${s.cam}" style="transform-origin:${camOrigin};">
+              <div class="ex-ground-plane">
+                <div class="chibi-stage extra-chibi grounded-chibi" aria-hidden="true">
+                  <div class="ground-shadows" aria-hidden="true">
+                    <span class="ground-cast-shadow"></span>
+                    <span class="ground-contact-shadow"></span>
+                  </div>
+                  ${renderCouple({ pose: 'back', idPrefix: `s${s.n}` })}
+                </div>
+              </div>
+            </div>`
+          : `<div class="chibi-stage extra-chibi" aria-hidden="true">${renderCouple({ pose: 'walk', idPrefix: `s${s.n}` })}</div>`
+      }
     `;
     finale.before(section);
+
+    // Sync painted background + ground-plane props (characters, shadows, bottle) to exact cover rect
+    let syncGround = () => {};
+    if (isGrounded) {
+      const bgImg = section.querySelector('.ex-bg-img');
+      const bgAmb = section.querySelector('.ex-bg-ambient');
+      const propAmb = section.querySelector('.ex-props-ambient');
+      const plane = section.querySelector('.ex-ground-plane');
+      const chibi = section.querySelector('.extra-chibi');
+      const orientMQ = window.matchMedia('(orientation: portrait)');
+
+      const syncCamAnimations = () => {
+        if (!bgAmb || !propAmb) return;
+        const bgAnims = bgAmb.getAnimations?.() || [];
+        const propAnims = propAmb.getAnimations?.() || [];
+        if (bgAnims[0] && propAnims[0]) {
+          propAnims[0].currentTime = bgAnims[0].currentTime;
+        }
+      };
+
+      syncGround = () => {
+        const mode = orientMQ.matches ? 'portrait' : 'landscape';
+        const g = cfg[mode];
+        if (!g || !plane || !chibi) return;
+
+        const cw = section.clientWidth || window.innerWidth;
+        const ch = section.clientHeight || window.innerHeight;
+        const natAspect =
+          bgImg && bgImg.naturalWidth && bgImg.naturalHeight
+            ? bgImg.naturalWidth / bgImg.naturalHeight
+            : g.forcePortraitAspect || mode === 'portrait'
+              ? 756 / 1344
+              : 1344 / 756;
+
+        // Match painting object-position & exact rendered rectangle
+        const posX = `${Math.round(g.anchorX * 100)}%`;
+        const posY = `${Math.round(g.anchorY * 100)}%`;
+        if (bgImg) {
+          bgImg.style.objectPosition = `${posX} ${posY}`;
+        }
+
+        const rect = computeCoverRect(cw, ch, natAspect, g.anchorX, g.anchorY);
+        plane.style.left = `${rect.left}px`;
+        plane.style.top = `${rect.top}px`;
+        plane.style.width = `${rect.width}px`;
+        plane.style.height = `${rect.height}px`;
+        plane.dataset.orientation = mode;
+
+        // Anchor characters' feet directly on (g.chibi.x%, g.chibi.y%)
+        chibi.style.left = `${g.chibi.x}%`;
+        chibi.style.top = `${g.chibi.y}%`;
+        chibi.style.setProperty('--chibi-w', `${Math.min(86, (rect.width * g.chibi.w) / 100)}px`);
+
+        // Apply sun/light directional shadow vectors
+        const sh = g.shadow;
+        chibi.style.setProperty('--sh-skew', `${sh.skew}deg`);
+        chibi.style.setProperty('--sh-sx', `${sh.sx}`);
+        chibi.style.setProperty('--sh-sy', `${sh.sy}`);
+        chibi.style.setProperty('--sh-tx', `${sh.tx}%`);
+        chibi.style.setProperty('--sh-ty', `${sh.ty}px`);
+        chibi.style.setProperty('--sh-op', `${sh.opacity}`);
+        chibi.style.setProperty('--sh-col', sh.color);
+
+        // Anchor bottle on the exact ground/water-edge coordinates if present
+        const bottle = plane.querySelector('.bottle-btn');
+        if (bottle && g.bottle) {
+          const b = g.bottle;
+          bottle.style.left = `${b.x}%`;
+          bottle.style.top = `${b.y}%`;
+          bottle.style.setProperty('--bottle-w', `${Math.max(26, (rect.width * b.w) / 100)}px`);
+          bottle.style.setProperty('--bottle-rot', `${b.rotate}deg`);
+          bottle.classList.toggle('is-buried', Boolean(b.buried));
+          if (b.shadow) {
+            bottle.style.setProperty('--bsh-skew', `${b.shadow.skew}deg`);
+            bottle.style.setProperty('--bsh-sx', `${b.shadow.sx}`);
+            bottle.style.setProperty('--bsh-sy', `${b.shadow.sy}`);
+            bottle.style.setProperty('--bsh-tx', `${b.shadow.tx}%`);
+            bottle.style.setProperty('--bsh-ty', `${b.shadow.ty}px`);
+            bottle.style.setProperty('--bsh-op', `${b.shadow.opacity}`);
+            bottle.style.setProperty('--bsh-col', b.shadow.color);
+          }
+        }
+        syncCamAnimations();
+      };
+
+      syncGround();
+      if (bgImg) bgImg.addEventListener('load', syncGround);
+      orientMQ.addEventListener?.('change', syncGround);
+      window.addEventListener('resize', syncGround);
+      if (window.ResizeObserver) {
+        new ResizeObserver(syncGround).observe(section);
+      }
+    }
 
     const canvas = section.querySelector('.ex-fx-canvas');
     if (s.n === 13) {
       // Scene 13 uses the dedicated anime-film climax fireworks & river-reflection engine
       const finaleHook = attachSummerFinale(section, canvas, content, { reducedMotion, isMobile });
-      hooks[section.id] = finaleHook;
+      const origEnter = finaleHook?.onEnter;
+      hooks[section.id] = {
+        ...finaleHook,
+        onEnter: (...args) => {
+          syncGround();
+          origEnter?.(...args);
+        },
+      };
       return;
     }
 
@@ -159,9 +278,11 @@ export function setupExtraScenes(content, { reducedMotion, isMobile }) {
     if (fxLoop) fxLoop.stop();
 
     const surpriseHook = attachExtraSurprise(section, s.n, content, { reducedMotion, isMobile });
+    if (isGrounded) syncGround();
 
     hooks[section.id] = {
       onEnter: () => {
+        syncGround();
         fxLoop?.start();
         surpriseHook?.onEnter?.();
       },

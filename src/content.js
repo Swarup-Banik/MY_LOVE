@@ -86,7 +86,7 @@ export const CONTENT = {
     wisteria: {
       hint: 'Touch a glowing blossom',
       memoryTitle: 'Our First Memory',
-      memoryText: '[Edit with the story of the first moment you knew you loved her.]',
+      memoryText: 'The moment I met U our Story began and it kept on going 💖:3',
     },
     stars: {
       hint: 'Tap the glowing stars to connect the heart',

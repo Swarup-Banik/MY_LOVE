@@ -81,20 +81,26 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
       SFX.bamboo();
       hint.classList.add('is-done');
       tag.classList.add('is-open');
+      // Immediately release scroll/swipe lock so the user can always move on
+      zone.classList.add('is-done');
+      zone.removeAttribute('data-stage-lock');
+      zone.style.pointerEvents = 'none';
     };
 
     zone.addEventListener('pointerdown', (e) => {
+      if (opened) return;
       down = true;
       brushDist = 0;
       lastX = e.clientX;
     });
     zone.addEventListener('pointermove', (e) => {
-      if (!down) return;
+      if (!down || opened) return;
       brushDist += Math.abs(e.clientX - lastX);
       lastX = e.clientX;
       if (brushDist > 24) triggerTag();
     });
     zone.addEventListener('pointerup', () => { down = false; });
+    zone.addEventListener('pointercancel', () => { down = false; });
     zone.addEventListener('click', triggerTag);
     return { onLeave: () => {} };
   }
@@ -206,6 +212,8 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
         wiped = true;
         SFX.steamReveal();
         stage.classList.add('is-cleared');
+        stage.removeAttribute('data-stage-lock');
+        stage.style.pointerEvents = 'none';
       }
     };
 
@@ -225,6 +233,8 @@ export function attachExtraSurprise(scene, sceneNum, content, { reducedMotion, i
 
     if (reducedMotion) {
       stage.classList.add('is-cleared');
+      stage.removeAttribute('data-stage-lock');
+      stage.style.pointerEvents = 'none';
       hint.classList.add('is-done');
     } else {
       setTimeout(fillSteam, 50);

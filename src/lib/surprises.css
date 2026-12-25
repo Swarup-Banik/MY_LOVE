@@ -297,8 +297,13 @@
   top: 22%;
   bottom: 24%;
   z-index: 35;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: pointer;
+}
+
+.bamboo-touch-zone.is-done {
+  pointer-events: none;
+  touch-action: auto;
 }
 
 .bamboo-tanzaku {
@@ -423,6 +428,11 @@
   cursor: crosshair;
   touch-action: none;
   transition: opacity 0.85s ease;
+}
+
+.onsen-steam-stage.is-cleared {
+  pointer-events: none;
+  touch-action: auto;
 }
 
 .onsen-steam-stage.is-cleared .onsen-steam-canvas {

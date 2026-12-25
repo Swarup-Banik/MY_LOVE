@@ -283,8 +283,13 @@ export function createStageController({
   };
 
   // GSAP Observer: 1 gesture (wheel or swipe) = 1 world transition (respects interactive controls!)
-  const isInteractiveTarget = (el) => {
+  const isInteractiveTarget = (el, evtType) => {
     if (!el || !el.closest) return false;
+    // Wheel scrolling should never be trapped on full-screen surprise zones
+    // (only respect the welcome loader and scrollable letter container).
+    if (evtType === 'wheel') {
+      return Boolean(el.closest('#loader, .letter-scroll, .train-progress'));
+    }
     return Boolean(
       el.closest('[data-stage-lock], button, a, .hud, .train-progress, .wish-lantern, #seal-hold-btn, .letter-scroll, .train-nav-controls')
     );
@@ -296,16 +301,11 @@ export function createStageController({
     tolerance: 26,
     preventDefault: false,
     onDown: (self) => {
-      if (isInteractiveTarget(self.event?.target)) return;
-      if (self.event?.type === 'touchmove' || self.event?.type === 'touchend') {
-        // Swipe down (deltaY > 0) = go to PREVIOUS world
-        goTo(currentIdx - 1);
-      } else {
-        goTo(currentIdx - 1);
-      }
+      if (isInteractiveTarget(self.event?.target, self.event?.type)) return;
+      goTo(currentIdx - 1);
     },
     onUp: (self) => {
-      if (isInteractiveTarget(self.event?.target)) return;
+      if (isInteractiveTarget(self.event?.target, self.event?.type)) return;
       goTo(currentIdx + 1);
     },
   });
